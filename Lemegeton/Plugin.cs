@@ -4996,14 +4996,28 @@ namespace Lemegeton
                     string temp = Path.Combine(Path.GetTempPath(), string.Format("LemegetonPackage_{0}_{1}.zip", DateTime.Now.ToString("yyyyMMdd_HHmmss"), guid));
                     string temp2 = Path.Combine(Path.GetTempPath(), string.Format("dalamud_{0}.log", guid));
                     string temp3 = Path.Combine(Path.GetTempPath(), string.Format("Lemegeton_{0}.log", guid));
-                    string xlpath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "XIVLauncher");
+                    string xlpath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "XIVLauncherTC");
                     string dalalog = Path.Combine(xlpath, "dalamud.log");
-                    string dalacfg = Path.Combine(xlpath, Path.Combine("pluginConfigs", "Lemegeton.json"));
+                    string dalacfg = _state.pi.ConfigFile.FullName;
                     _state.Log(LogLevelEnum.Info, null, "Creating debug package to {0}", temp);
+                    _state.Log(LogLevelEnum.Info, null, "TC network diagnostics: {0}; lastReceived={1:O}", _state.gn.GetDiagnostics(), _state.LastNetworkTrafficDown);
+                    _state.Log(LogLevelEnum.Info, null, "Dalamud version: {0}; configuration: {1}", typeof(IDalamudPluginInterface).Assembly.GetName().Version, dalacfg);
                     DateTime dt = DateTime.Now;
                     List<FileInfo> files = new List<FileInfo>();
-                    _state.Log(LogLevelEnum.Debug, null, "Creating temp copy of {0} to {1}", dalalog, temp2);
-                    File.Copy(dalalog, temp2);
+                    if (File.Exists(dalalog))
+                    {
+                        _state.Log(LogLevelEnum.Debug, null, "Creating temp copy of {0} to {1}", dalalog, temp2);
+                        File.Copy(dalalog, temp2);
+                        files.Add(new FileInfo(temp2));
+                    }
+                    else
+                    {
+                        _state.Log(LogLevelEnum.Warning, null, "Taiwan Dalamud log not found at {0}; debug package will contain plugin diagnostics only.", dalalog);
+                    }
+                    if (File.Exists(dalacfg))
+                        files.Add(new FileInfo(dalacfg));
+                    else
+                        _state.Log(LogLevelEnum.Warning, null, "Plugin configuration not found at {0}; debug package will omit the saved configuration.", dalacfg);
                     _state.Log(LogLevelEnum.Debug, null, "Writing debug data to {0}", temp3);
                     int dc = DateTime.Now.Minute - 30;
                     dc = dc < 0 ? dc + 60 : dc;
@@ -5023,8 +5037,6 @@ namespace Lemegeton
                             ci++;
                         }
                     }
-                    files.Add(new FileInfo(temp2));
-                    files.Add(new FileInfo(dalacfg));
                     files.Add(new FileInfo(temp3));
                     using (FileStream fs = new FileStream(temp, FileMode.CreateNew))
                     {

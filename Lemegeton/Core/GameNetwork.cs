@@ -5,6 +5,7 @@ using FFXIVClientStructs.FFXIV.Client.Network;
 using Serilog;
 using System;
 using System.Runtime.InteropServices;
+using System.Threading;
 
 namespace Lemegeton.Core
 {
@@ -18,6 +19,17 @@ namespace Lemegeton.Core
         public event OnNetworkMessageDelegate? NetworkMessage;
 
         private Hook<PacketDispatcher.Delegates.OnReceivePacket> processZonePacketDownHook;
+        private long receivedPackets;
+        private long forwardedPackets;
+        private long rejectedPacketLengths;
+        private int lastPacketLength;
+        private int lastOpcode;
+
+        internal string GetDiagnostics() =>
+            $"hookEnabled={processZonePacketDownHook?.IsEnabled == true}; " +
+            $"received={Interlocked.Read(ref receivedPackets)}; forwarded={Interlocked.Read(ref forwardedPackets)}; " +
+            $"rejectedLength={Interlocked.Read(ref rejectedPacketLengths)}; subscribers={NetworkMessage?.GetInvocationList().Length ?? 0}; " +
+            $"lastPrefixValue={Volatile.Read(ref lastPacketLength)}; lastOpcode={Volatile.Read(ref lastOpcode)}";
 
         public GameNetwork(IGameInteropProvider io)
         {
@@ -40,17 +52,24 @@ namespace Lemegeton.Core
 
         private unsafe void ProcessZonePacketDownDetour(PacketDispatcher* dispatcher, uint targetId, IntPtr dataPtr)
         {
+            Interlocked.Increment(ref receivedPackets);
 
             // Go back 0x10 to get back to the start of the packet header
             dataPtr -= 0x10;
 
             int packetLength = Marshal.ReadInt32(dataPtr);
             ushort opcode = (ushort)Marshal.ReadInt16(dataPtr, 0x12);
+            Volatile.Write(ref lastPacketLength, packetLength);
+            Volatile.Write(ref lastOpcode, opcode);
             byte? key = TcPacketData.TryGetBaseKey(opcode, dispatcher->GameSessionRandom, dispatcher->LastPacketRandom,
                 dispatcher->Key0, dispatcher->Key1, dispatcher->Key2, out byte decodedKey) ? decodedKey : null;
             var subscribers = NetworkMessage?.GetInvocationList();
-            if (packetLength >= 0x20 && packetLength <= 0x10000 && subscribers != null)
+            bool validLength = packetLength >= 0x20 && packetLength <= 0x10000;
+            if (!validLength)
+                Interlocked.Increment(ref rejectedPacketLengths);
+            if (validLength && subscribers != null)
             {
+                Interlocked.Increment(ref forwardedPackets);
                 foreach (OnNetworkMessageDelegate d in subscribers)
                 {
                     try
