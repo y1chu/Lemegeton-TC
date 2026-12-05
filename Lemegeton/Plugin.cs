@@ -4327,16 +4327,10 @@ namespace Lemegeton
                 ImGui.PushID("QuickToggles");
                 ImGui.Indent(30.0f);
                 ImGui.TextWrapped(I18n.Translate("MainMenu/Settings/QuickToggles/Info") + Environment.NewLine + Environment.NewLine);
-                bool qtAutomarker = !_state.cfg.ForceSoftmarkers && _state.cfg.QuickToggleAutomarkers;
-                ImGui.BeginDisabled(_state.cfg.ForceSoftmarkers);
+                bool qtAutomarker = _state.cfg.QuickToggleAutomarkers;
                 if (ImGui.Checkbox(I18n.Translate("MainMenu/Settings/QuickToggles/Automarkers"), ref qtAutomarker) == true)
                 {
                     _state.cfg.QuickToggleAutomarkers = qtAutomarker;
-                }
-                ImGui.EndDisabled();
-                if (_state.cfg.ForceSoftmarkers)
-                {
-                    ImGui.TextWrapped(I18n.Translate("MainMenu/Settings/DangerZone/LockedControls"));
                 }
                 bool qtOverlays = _state.cfg.QuickToggleOverlays;
                 if (ImGui.Checkbox(I18n.Translate("MainMenu/Settings/QuickToggles/Overlays"), ref qtOverlays) == true)
@@ -4454,9 +4448,9 @@ namespace Lemegeton
                 {
                     _state.cfg.DebugOnlyLogAutomarkers = debugLogMarkers;
                 }
-                if (_state.cfg.UseSoftmarkers && _state.cfg.QuickToggleOverlays == false)
+                if (_state.cfg.ForceSoftmarkers && _state.cfg.QuickToggleAutomarkers && _state.cfg.QuickToggleOverlays == false)
                 {
-                    ImGui.TextWrapped(Environment.NewLine + I18n.Translate("MainMenu/Settings/AutomarkersSoftDesc") + Environment.NewLine);
+                    ImGui.TextWrapped(Environment.NewLine + I18n.Translate("MainMenu/Settings/AutomarkersDesc") + Environment.NewLine);
                     float time = (float)((DateTime.Now - _loaded).TotalMilliseconds / 600.0);
                     ImGui.PushStyleColor(ImGuiCol.Text, new Vector4(0.5f + 0.5f * (float)Math.Abs(Math.Cos(time)), 1.0f, 0.0f, 1.0f));
                     ImGui.TextWrapped(Environment.NewLine + I18n.Translate("MainMenu/Settings/AutomarkersSoftPermsMissing",
@@ -4468,20 +4462,18 @@ namespace Lemegeton
                 }
                 else
                 {
-                    ImGui.TextWrapped(Environment.NewLine + I18n.Translate("MainMenu/Settings/AutomarkersSoftDesc") + Environment.NewLine + Environment.NewLine);
+                    ImGui.TextWrapped(Environment.NewLine + I18n.Translate("MainMenu/Settings/AutomarkersDesc") + Environment.NewLine + Environment.NewLine);
                 }
-                bool autoSoft = _state.cfg.UseSoftmarkers;
-                ImGui.BeginDisabled(_state.cfg.ForceSoftmarkers);
-                if (ImGui.Checkbox(I18n.Translate("MainMenu/Settings/AutomarkersSoft"), ref autoSoft) == true)
+                bool automarkersEnabled = _state.cfg.QuickToggleAutomarkers;
+                if (ImGui.Checkbox(I18n.Translate("MainMenu/Settings/QuickToggles/Automarkers"), ref automarkersEnabled) == true)
                 {
-                    _state.cfg.AutomarkerSoft = autoSoft;
+                    _state.cfg.QuickToggleAutomarkers = automarkersEnabled;
                 }
-                ImGui.EndDisabled();
                 if (_state.cfg.ForceSoftmarkers)
                 {
                     ImGui.TextWrapped(I18n.Translate("MainMenu/Settings/DangerZone/LockedControls"));
                 }
-                if (_state.cfg.UseSoftmarkers && !_state.cfg.QuickToggleOverlays
+                if (_state.cfg.ForceSoftmarkers && _state.cfg.QuickToggleAutomarkers && !_state.cfg.QuickToggleOverlays
                     && ImGui.Button(I18n.Translate("MainMenu/Settings/DangerZone/EnableDrawing")))
                 {
                     _state.cfg.QuickToggleOverlays = true;
@@ -4842,7 +4834,6 @@ namespace Lemegeton
                 {
                     lock (_state.cfg.MarkerSafetySync)
                     {
-                        _state.cfg.AutomarkerSoft = true;
                         _state.cfg.ForceSoftmarkers = false;
                     }
                     _sharedMarkerRiskAcknowledged = false;

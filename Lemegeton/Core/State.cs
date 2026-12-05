@@ -119,6 +119,7 @@ namespace Lemegeton.Core
                 || MarkerSafetyPolicy.IsSharedMarkerCommand(CommandText);
 
             internal bool HasCurrentMarkerPermission(Config configuration) => !configuration.ForceSoftmarkers
+                && configuration.QuickToggleAutomarkers
                 && (_sharedMarkerConfig == null || (Object.ReferenceEquals(_sharedMarkerConfig, configuration)
                     && _sharedMarkerRevision == configuration.SharedMarkerRevision));
 
@@ -173,7 +174,7 @@ namespace Lemegeton.Core
                         Config configuration = State.cfg;
                         if (IsSharedMarkerAction && !HasCurrentMarkerPermission(configuration))
                         {
-                            State.Log(LogLevelEnum.Debug, null, "Shared marker invocation cancelled by local-only protection or changed permissions");
+                            State.Log(LogLevelEnum.Debug, null, "Shared marker invocation cancelled by protection, disabled markers, or changed permissions");
                             return;
                         }
                         if (Function != null)
@@ -819,10 +820,11 @@ namespace Lemegeton.Core
             halp.Add("/lemmy clear → Force clear all markers");
             halp.Add("/lemmy mark <sign> <target> → Places a softmarker; follows the same arguments as the ingame /mk command");
 #if !SANS_GOETIA
-            halp.Add("/lemmy <feature> <on|off|toggle> → Turn or toggle feature on/off, where feature can be: automarkers, drawing, sound, hacks, automation, softmarkers");
+            halp.Add("/lemmy <feature> <on|off|toggle> → Turn or toggle feature on/off, where feature can be: automarkers, drawing, sound, hacks, automation");
 #else
-            halp.Add("/lemmy <feature> <on|off|toggle> → Turn or toggle feature on/off, where feature can be: automarkers, drawing, sound, softmarkers");
+            halp.Add("/lemmy <feature> <on|off|toggle> → Turn or toggle feature on/off, where feature can be: automarkers, drawing, sound");
 #endif
+            halp.Add("/lemmy softmarkers on → Re-enable local-only protection; shared markers can only be unlocked in Settings > Danger Zone");
             cm.AddHandler("/lemmy", new CommandInfo(OnCommand)
             {
                 HelpMessage = string.Join("\n", halp),
@@ -1153,26 +1155,16 @@ namespace Lemegeton.Core
                 {
                     if (argsa.Count() > 1)
                     {
-                        if (cfg.ForceSoftmarkers && (String.Equals(argsa[1], "off", StringComparison.OrdinalIgnoreCase)
-                            || String.Equals(argsa[1], "toggle", StringComparison.OrdinalIgnoreCase)))
+                        if (String.Equals(argsa[1], "on", StringComparison.OrdinalIgnoreCase)
+                            || (!cfg.ForceSoftmarkers && String.Equals(argsa[1], "toggle", StringComparison.OrdinalIgnoreCase)))
                         {
-                            cg.Print(I18n.Translate("Command/AutomarkerSoft/Locked"));
-                            return;
-                        }
-                        if (String.Compare(argsa[1], "on", true) == 0)
-                        {
-                            cfg.AutomarkerSoft = true;
+                            cfg.ForceSoftmarkers = true;
                             cg.Print(I18n.Translate("Command/AutomarkerSoft/On"));
                         }
-                        else if (String.Compare(argsa[1], "off", true) == 0)
+                        else if (String.Equals(argsa[1], "off", StringComparison.OrdinalIgnoreCase)
+                            || String.Equals(argsa[1], "toggle", StringComparison.OrdinalIgnoreCase))
                         {
-                            cfg.AutomarkerSoft = false;
-                            cg.Print(I18n.Translate("Command/AutomarkerSoft/Off"));
-                        }
-                        else if (String.Compare(argsa[1], "toggle", true) == 0)
-                        {
-                            cfg.AutomarkerSoft = (cfg.AutomarkerSoft == false);
-                            cg.Print(I18n.Translate("Command/AutomarkerSoft/" + (cfg.AutomarkerSoft == true ? "On" : "Off")));
+                            cg.Print(I18n.Translate("Command/AutomarkerSoft/Locked"));
                         }
                     }
                 }
@@ -1282,7 +1274,7 @@ namespace Lemegeton.Core
                 {
                     if (!di.HasCurrentMarkerPermission(configuration))
                     {
-                        Log(LogLevelEnum.Debug, null, "Shared marker queue request blocked by local-only protection or changed permissions");
+                        Log(LogLevelEnum.Debug, null, "Shared marker queue request blocked by protection, disabled markers, or changed permissions");
                         return;
                     }
                     di.CaptureMarkerPermission(configuration);
@@ -1767,11 +1759,11 @@ namespace Lemegeton.Core
 
         internal void ExecuteAutomarkers(AutomarkerPayload ap, AutomarkerTiming at)
         {
-            ap.softMarker = cfg.UseSoftmarkers || ap.softMarker;
+            ap.softMarker = cfg.ForceSoftmarkers || ap.softMarker;
             Task first = null, prev = null, tx = null;
-            if (cfg.QuickToggleAutomarkers == false && ap.softMarker == false)
+            if (cfg.QuickToggleAutomarkers == false)
             {
-                Log(LogLevelEnum.Debug, null, "Hard automarkers disabled");
+                Log(LogLevelEnum.Debug, null, "Automarkers disabled");
                 return;
             }
             if (cfg.QuickToggleOverlays == false && ap.softMarker == true)
@@ -2131,8 +2123,8 @@ namespace Lemegeton.Core
 
         internal void PerformMarking(ulong run, IGameObject go, AutomarkerSigns.SignEnum sign, bool soft)
         {
-            soft = cfg.UseSoftmarkers || soft;
-            if (go == null || (cfg.QuickToggleAutomarkers == false && soft == false) || (cfg.QuickToggleOverlays == false && soft == true))
+            soft = cfg.ForceSoftmarkers || soft;
+            if (go == null || cfg.QuickToggleAutomarkers == false || (cfg.QuickToggleOverlays == false && soft == true))
             {
                 return;
             }

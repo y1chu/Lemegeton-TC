@@ -21,11 +21,11 @@ namespace Lemegeton.Language
             AddEntry("MainMenu/Settings/DangerZone/Acknowledge", "I understand that shared markers on other players can be changed.");
             AddEntry("MainMenu/Settings/DangerZone/TypeConfirmation", "Type ALLOW SHARED MARKERS to disable local-only protection:");
             AddEntry("MainMenu/Settings/DangerZone/Unlock", "Disable local-only protection");
-            AddEntry("MainMenu/Settings/DangerZone/UnlockExplanation", "Local-marker mode stays enabled after unlocking. Turn off Use local markers afterward if you want shared game markers.");
+            AddEntry("MainMenu/Settings/DangerZone/UnlockExplanation", "After unlocking, each automarker's local-marker setting controls visibility. Features without local markers enabled use shared game markers.");
             AddEntry("MainMenu/Settings/DangerZone/Unlocked", "Local-only protection is OFF. Lemegeton may add or remove shared game markers according to your marker settings.");
             AddEntry("MainMenu/Settings/DangerZone/Relock", "Re-enable local-only protection");
             AddEntry("MainMenu/Settings/DangerZone/EnableDrawing", "Enable drawing for local markers");
-            AddEntry("Command/AutomarkerSoft/Locked", "Lemegeton: Local-only protection is enabled. Shared markers must be unlocked in Settings > Danger Zone.");
+            AddEntry("Command/AutomarkerSoft/Locked", "Lemegeton: Global local-only protection is controlled in Settings > Danger Zone. Choose marker visibility in each feature's settings.");
             #region 1.0.7.6
             AddEntry("Changelog/1.0.7.6", " Performance improvements\n Fixed TEA Fate Calibration automarkers");
             #endregion
@@ -834,7 +834,7 @@ namespace Lemegeton.Language
             AddEntry("Command/QuickToggleHacks/Off", "Lemegeton: Hacks and game-altering features are now disabled.");
             AddEntry("Command/QuickToggleAutomation/On", "Lemegeton: Automation features are now enabled.");
             AddEntry("Command/QuickToggleAutomation/Off", "Lemegeton: Automation features are now disabled.");
-            AddEntry("Command/AutomarkerSoft/On", "Lemegeton: Client-side soft automarkers are now enabled.");
+            AddEntry("Command/AutomarkerSoft/On", "Lemegeton: Local-only protection is enabled.");
             AddEntry("Command/AutomarkerSoft/Off", "Lemegeton: Client-side soft automarkers are now disabled.");
             AddEntry("Status/AtAGlance", "At a glance");
             AddEntry("Status/CurrentlyActive", "Currently active");
@@ -979,7 +979,7 @@ namespace Lemegeton.Language
             AddEntry("Automarker/TimingType/InheritDesc", "Inherit timing settings from default settings");
             AddEntry("MainMenu/Settings/QuickToggles", "Quick toggles");
             AddEntry("MainMenu/Settings/QuickToggles/Info", "These settings allow you to quickly disable features if necessary. All possible sources will be affected, regardless of content and type.");
-            AddEntry("MainMenu/Settings/QuickToggles/Automarkers", "Allow automarkers");
+            AddEntry("MainMenu/Settings/QuickToggles/Automarkers", "Enable automarkers");
             AddEntry("MainMenu/Settings/QuickToggles/Overlays", "Allow overlays and drawing");
             AddEntry("MainMenu/Settings/QuickToggles/Sound", "Allow sounds");
             AddEntry("MainMenu/Settings/QuickToggles/Hacks", "Allow hacks and game-altering features");
@@ -1006,6 +1006,7 @@ namespace Lemegeton.Language
             AddEntry("MainMenu/Settings/ShowShortcut", "Show shortcut when window is closed");
             AddEntry("MainMenu/Settings/NagAboutStreaming", "Nag about streaming if features with potential visible impact have been enabled");
             AddEntry("MainMenu/Settings/AutomarkerSettings", "Automarker settings");
+            AddEntry("MainMenu/Settings/AutomarkersDesc", "Enable automarkers here. Choose local or shared markers in each fight's settings. Danger Zone protection forces all markers to stay local while enabled.");
             AddEntry("MainMenu/Settings/AutomarkersSoftDesc", "Soft automarkers are client-side markers that will not be sent to the server, and therefore will also not be visible to other players. The markers themselves are visually the same signs as the ingame signs, although displayed slightly differently.");
             AddEntry("MainMenu/Settings/AutomarkersSoft", "Use soft automarkers");
             AddEntry("MainMenu/Settings/AutomarkersSoftPermsMissing", "Soft automarkers need permission to draw as they are drawn on your screen as separate markers. Please allow drawing by enabling '{0}' from under '{1}' in '{2}'.");

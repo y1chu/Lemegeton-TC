@@ -773,7 +773,7 @@ namespace Lemegeton.Content
                 }
                 if (gained == false)
                 {
-                    bool soft = _state.cfg.UseSoftmarkers == true || AsSoftmarker == true;
+                    bool soft = _state.cfg.ForceSoftmarkers || AsSoftmarker;
                     _state.ClearMarkerOn(actor, soft == false, soft == true);
                     return;
                 }

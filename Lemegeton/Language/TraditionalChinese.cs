@@ -22,11 +22,11 @@ namespace Lemegeton.Language
             AddEntry("MainMenu/Settings/DangerZone/Acknowledge", "我了解解除保護後，可以更改其他玩家身上的共享標記。");
             AddEntry("MainMenu/Settings/DangerZone/TypeConfirmation", "請輸入 ALLOW SHARED MARKERS，以停用強制本機標記保護：");
             AddEntry("MainMenu/Settings/DangerZone/Unlock", "停用強制本機標記保護");
-            AddEntry("MainMenu/Settings/DangerZone/UnlockExplanation", "解除保護後仍會啟用本機標記模式。若要使用全隊可見的遊戲標記，請再取消勾選「使用本機標記」。");
+            AddEntry("MainMenu/Settings/DangerZone/UnlockExplanation", "解除保護後，由各項標記的「顯示本機標記」決定是否只讓自己看見。未勾選的項目會使用全隊看得到的遊戲標記。");
             AddEntry("MainMenu/Settings/DangerZone/Unlocked", "強制本機標記保護已關閉。Lemegeton 可能依標記設定新增或移除全隊可見的遊戲標記。");
             AddEntry("MainMenu/Settings/DangerZone/Relock", "重新啟用強制本機標記保護");
             AddEntry("MainMenu/Settings/DangerZone/EnableDrawing", "啟用繪圖以顯示本機標記");
-            AddEntry("Command/AutomarkerSoft/Locked", "Lemegeton：強制本機標記保護已開啟。如需使用共享標記，請前往「設定 → 危險區域」解除保護。");
+            AddEntry("Command/AutomarkerSoft/Locked", "Lemegeton：強制本機標記保護請到「設定 → 危險區域」調整。標記要讓誰看見，請到各項功能的設定裡選擇。");
             AddEntry("Status/Troubleshooting", "疑難排解");
             AddEntry("Troubleshooting/Title", "Lemegeton 疑難排解");
             AddEntry("Troubleshooting/Intro", "若功能無法正常運作，請依照以下步驟收集資訊。建議在問題發生後 30 分鐘內產生報告，以保留記憶體中的相關記錄。");
@@ -154,7 +154,7 @@ namespace Lemegeton.Language
             AddEntry("Command/QuickToggleHacks/Off", "Lemegeton: 破解和修改的遊戲功能已關閉。");
             AddEntry("Command/QuickToggleAutomation/On", "Lemegeton: 自動化功能已啟用。");
             AddEntry("Command/QuickToggleAutomation/Off", "Lemegeton: 自動化功能已關閉。");
-            AddEntry("Command/AutomarkerSoft/On", "Lemegeton: 用戶端自動軟標記已啟用。");
+            AddEntry("Command/AutomarkerSoft/On", "Lemegeton：強制本機標記保護已開啟。");
             AddEntry("Command/AutomarkerSoft/Off", "Lemegeton: 用戶端自動軟標記已關閉。");
             AddEntry("Status/AtAGlance", "一覽");
             AddEntry("Status/CurrentlyActive", "目前正在使用");
@@ -299,7 +299,7 @@ namespace Lemegeton.Language
             AddEntry("Automarker/TimingType/InheritDesc", "從預設設定繼承時序設定");
             AddEntry("MainMenu/Settings/QuickToggles", "快速切換");
             AddEntry("MainMenu/Settings/QuickToggles/Info", "這些設定允許您在需要時快速停用功能。無論內容或類型如何，所有相關功能都會受到影響。");
-            AddEntry("MainMenu/Settings/QuickToggles/Automarkers", "允許自動標記");
+            AddEntry("MainMenu/Settings/QuickToggles/Automarkers", "啟用自動標記");
             AddEntry("MainMenu/Settings/QuickToggles/Overlays", "允許繪圖和疊加層");
             AddEntry("MainMenu/Settings/QuickToggles/Sound", "允許聲音功能");
             AddEntry("MainMenu/Settings/QuickToggles/Hacks", "允許破解和修改遊戲");
@@ -326,6 +326,7 @@ namespace Lemegeton.Language
             AddEntry("MainMenu/Settings/ShowShortcut", "關閉視窗時顯示快捷圖示");
             AddEntry("MainMenu/Settings/NagAboutStreaming", "如果啟用可能影響畫面的功能則喚起有關直播的警告");
             AddEntry("MainMenu/Settings/AutomarkerSettings", "自動標記設定");
+            AddEntry("MainMenu/Settings/AutomarkersDesc", "這裡用來開關自動標記。是否只讓自己看見，請到各項標記的設定裡選擇。「危險區域」的保護開啟時，所有標記都只會顯示在自己畫面上。");
             AddEntry("MainMenu/Settings/AutomarkersSoftDesc", "本機標記僅在自己的畫面顯示，不會傳送到伺服器，其他玩家無法看見。外觀與遊戲標記相似，但顯示方式略有不同。");
             AddEntry("MainMenu/Settings/AutomarkersSoft", "使用本機標記");
             AddEntry("MainMenu/Settings/AutomarkersSoftPermsMissing", "本機標記會繪製在您的畫面上，需要先允許繪圖。請在「{2}」的「{1}」下啟用「{0}」。");

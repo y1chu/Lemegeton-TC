@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>net9.0-windows</TargetFramework>
-    <Version>1.0.7.603</Version>
+    <Version>1.0.7.604</Version>
     <Nullable>annotations</Nullable>
     <Platforms>AnyCPU;x64</Platforms>
     <Configurations>Debug (Full);Release (Full);Debug (Mini);Release (Mini)</Configurations>

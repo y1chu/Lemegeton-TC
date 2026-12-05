@@ -35,7 +35,12 @@ namespace Lemegeton.Core
         public bool LogUnhandledOpcodes { get; set; } = false;
         public bool QueueFramework { get; set; } = true;
 
-        public bool QuickToggleAutomarkers { get; set; } = true;
+        private bool _quickToggleAutomarkers = true;
+        public bool QuickToggleAutomarkers
+        {
+            get { lock (MarkerSafetySync) return _quickToggleAutomarkers; }
+            set { SetMarkerPermission(ref _quickToggleAutomarkers, value); }
+        }
         public bool QuickToggleOverlays { get; set; } = true;
         public bool QuickToggleSound { get; set; } = false;
 #if !SANS_GOETIA
@@ -56,21 +61,20 @@ namespace Lemegeton.Core
         public bool ForceSoftmarkers
         {
             get { lock (MarkerSafetySync) return _forceSoftmarkers; }
-            set
+            set { SetMarkerPermission(ref _forceSoftmarkers, value); }
+        }
+
+        private void SetMarkerPermission(ref bool permission, bool value)
+        {
+            lock (MarkerSafetySync)
             {
-                lock (MarkerSafetySync)
+                if (permission != value)
                 {
-                    if (_forceSoftmarkers != value)
-                    {
-                        _forceSoftmarkers = value;
-                        _sharedMarkerRevision++;
-                    }
+                    permission = value;
+                    _sharedMarkerRevision++;
                 }
             }
         }
-        public bool AutomarkerSoft { get; set; } = true;
-        [Newtonsoft.Json.JsonIgnore]
-        public bool UseSoftmarkers => ForceSoftmarkers || AutomarkerSoft;
         public bool AutomarkerCommands { get; set; } = false;
         public int AutomarkersServed { get; set; } = 0;
         public bool RemoveMarkersAfterCombatEnd { get; set; } = true;

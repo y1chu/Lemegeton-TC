@@ -17,7 +17,7 @@ namespace Lemegeton.Core
         {
             _st = st;
             markSelfOnly = selfOnly;
-            softMarker = _st.cfg.UseSoftmarkers || soft;
+            softMarker = _st.cfg.ForceSoftmarkers || soft;
         }
 
         public void Assign(AutomarkerSigns.SignEnum sign, Party.PartyMember pm)
