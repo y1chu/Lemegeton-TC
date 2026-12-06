@@ -1,5 +1,9 @@
 using System;
+using System.Collections.Frozen;
+using System.IO;
 using System.Linq;
+using System.Xml;
+using System.Xml.Serialization;
 
 namespace Lemegeton.Core
 {
@@ -15,6 +19,18 @@ namespace Lemegeton.Core
             "Ability1", "Ability8", "Ability16", "Ability24", "Ability32", "ActorCast", "EffectResult",
             "ActorControl", "ActorControlSelf", "ActorControlTarget", "MapEffect"
         };
+
+        private static readonly Lazy<(string Build, FrozenDictionary<string, ushort> Opcodes)> NativeOpcodes = new(LoadNativeOpcodes);
+
+        private static (string Build, FrozenDictionary<string, ushort> Opcodes) LoadNativeOpcodes()
+        {
+            using Stream stream = typeof(TcOpcodeProfile).Assembly.GetManifestResourceStream("Lemegeton.Resources.tc-blueprint.xml")
+                ?? throw new InvalidDataException("Bundled Taiwan native packet layout is missing.");
+            using XmlReader reader = XmlReader.Create(stream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null });
+            Blueprint blueprint = (Blueprint)new XmlSerializer(typeof(Blueprint)).Deserialize(reader);
+            Blueprint.Region region = blueprint.Regions.Single(region => region.Name == RegionName);
+            return (region.Version, region.Opcodes.ToFrozenDictionary(opcode => opcode.Name, opcode => opcode.Id, StringComparer.Ordinal));
+        }
 
         internal static void MigrateDefaults(ref string uri, ref string region)
         {
@@ -53,6 +69,20 @@ namespace Lemegeton.Core
             {
                 error = "TC opcode profile assigns one opcode to multiple packet types.";
                 return false;
+            }
+            var native = NativeOpcodes.Value;
+            if (!String.Equals(gameVersion, native.Build, StringComparison.Ordinal))
+            {
+                error = $"Native TC packet layouts support {native.Build}, not {gameVersion}.";
+                return false;
+            }
+            foreach (string name in RequiredOpcodes)
+            {
+                if (region.OpcodeLookup[name].Id != native.Opcodes[name])
+                {
+                    error = $"TC opcode {name}={region.OpcodeLookup[name].Id} conflicts with native build {native.Build} (expected {native.Opcodes[name]}).";
+                    return false;
+                }
             }
             error = null;
             return true;

@@ -338,12 +338,12 @@ namespace Lemegeton.Core
             _tracker.ReplaceStatusForActor(targetActorId, entries.Count > 0 ? entries : null);
         }
 
-        internal unsafe void Decode(nint dataPtr, ushort opCode, uint sourceActorId, uint targetActorId, byte? key, int bodyLength)
+        internal unsafe void Decode(nint dataPtr, ushort opCode, uint sourceActorId, uint targetActorId, byte? key, int? bodyLength)
         {
             if (Opcodes == null || _currentOpcodeRegion == null || opCode == 0)
                 return;
             int requiredLength = GetRequiredBodyLength(opCode);
-            if (requiredLength > bodyLength)
+            if (bodyLength.HasValue && requiredLength > bodyLength.Value)
             {
                 if (!_warnedPacketSize)
                 {
@@ -435,8 +435,13 @@ namespace Lemegeton.Core
             }
             else if (opCode == Opcodes.EffectResult)
             {
+                if (Marshal.ReadByte(dataPtr) == 0)
+                    return;
+                if (bodyLength.HasValue && bodyLength.Value < 28)
+                    return;
                 EffectResult ac = Marshal.PtrToStructure<EffectResult>(dataPtr);
-                if (28 + ac.entryCount * 16 > bodyLength)
+                // Each native actor record reserves four status entries.
+                if (ac.entryCount > 4 || (bodyLength.HasValue && 28 + ac.entryCount * 16 > bodyLength.Value))
                     return;
                 List<string> temp = new List<string>();
                 EffectResultEntry* ae = (EffectResultEntry * )(dataPtr + 28);
@@ -507,7 +512,7 @@ namespace Lemegeton.Core
             if (opcode == Opcodes.ActorControl) return Marshal.SizeOf<ActorControl>();
             if (opcode == Opcodes.ActorControlSelf) return Marshal.SizeOf<ActorControlSelf>();
             if (opcode == Opcodes.ActorControlTarget) return Marshal.SizeOf<ActorControlTarget>();
-            if (opcode == Opcodes.EffectResult) return 28;
+            if (opcode == Opcodes.EffectResult) return 4;
             if (opcode == Opcodes.StatusEffectList) return 380;
             if (opcode == Opcodes.StatusEffectList2) return 384;
             if (opcode == Opcodes.StatusEffectList3) return 360;
@@ -610,8 +615,9 @@ namespace Lemegeton.Core
         }
 
         internal void NetworkMessageReceived(nint dataPtr, ushort opCode, uint sourceActorId, uint targetActorId,
-            NetworkMessageDirection direction, byte? obfuscationKey, int bodyLength)
+            NetworkMessageDirection direction, byte? obfuscationKey, int? bodyLength)
         {
+            // A null length is reserved for the native dispatcher's unsized IPC callback.
             if (direction != NetworkMessageDirection.ZoneDown)
                 return;
             _st.LastNetworkTrafficDown = DateTime.Now;
