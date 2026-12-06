@@ -352,9 +352,10 @@ namespace Lemegeton.Core
                 }
                 return;
             }
+            int targetCapacity = GetAbilityTargetCapacity(opCode);
             bool needsKey = opCode == Opcodes.StatusEffectList || opCode == Opcodes.StatusEffectList3
                 || (opCode == Opcodes.ActorControl && Marshal.ReadInt16(dataPtr) == (short)ActorControlCategory.Headmarker)
-                || IsAbilityOpcode(opCode);
+                || targetCapacity > 0;
             if (needsKey && key == null)
             {
                 if (!_warnedMissingKey)
@@ -370,14 +371,20 @@ namespace Lemegeton.Core
             }
 
             ushort actionId = 0;
-            if (IsAbilityOpcode(opCode)
-                && !TcPacketData.TryDecodeActionId(unchecked((uint)Marshal.ReadInt32(dataPtr, 8)), key.Value, out actionId))
-                return;
+            int targetCount = 0;
+            if (targetCapacity > 0)
+            {
+                targetCount = Marshal.ReadByte(dataPtr, 0x21);
+                if (targetCount > targetCapacity
+                    || !TcPacketData.TryDecodeActionId(unchecked((uint)Marshal.ReadInt32(dataPtr, 8)), key.Value, out actionId))
+                    return;
+            }
 
             if (opCode == Opcodes.ActorCast)
             {                
                 ActorCast ac = Marshal.PtrToStructure<ActorCast>(dataPtr);
-                _st.InvokeCastBegin(targetActorId, ac.targetId, ac.actionId, ac.castTime, ac.rotation);
+                float rotation = ac.rotationInt * (MathF.Tau / ushort.MaxValue) - MathF.PI;
+                _st.InvokeCastBegin(targetActorId, ac.targetId, ac.actionId, ac.castTime, rotation);
             }
             else if (opCode == Opcodes.ActorControl)
             {
@@ -399,12 +406,13 @@ namespace Lemegeton.Core
             else if (opCode == Opcodes.Ability1)
             {
                 Ability1 ac = Marshal.PtrToStructure<Ability1>(dataPtr);
-                _st.InvokeAction(targetActorId, (uint)ac.targetId[0], actionId);
+                if (targetCount > 0)
+                    _st.InvokeAction(targetActorId, (uint)ac.targetId[0], actionId);
             }
             else if (opCode == Opcodes.Ability8)
             {
                 Ability8 ac = Marshal.PtrToStructure<Ability8>(dataPtr);
-                for (int i = 0; i < 8; i++)
+                for (int i = 0; i < targetCount; i++)
                 {
                     _st.InvokeAction(targetActorId, (uint)ac.targetId[i], actionId);
                 }
@@ -412,7 +420,7 @@ namespace Lemegeton.Core
             else if (opCode == Opcodes.Ability16)
             {
                 Ability16 ac = Marshal.PtrToStructure<Ability16>(dataPtr);
-                for (int i = 0; i < 16; i++)
+                for (int i = 0; i < targetCount; i++)
                 {
                     _st.InvokeAction(targetActorId, (uint)ac.targetId[i], actionId);
                 }
@@ -420,7 +428,7 @@ namespace Lemegeton.Core
             else if (opCode == Opcodes.Ability24)
             {
                 Ability24 ac = Marshal.PtrToStructure<Ability24>(dataPtr);
-                for (int i = 0; i < 24; i++)
+                for (int i = 0; i < targetCount; i++)
                 {
                     _st.InvokeAction(targetActorId, (uint)ac.targetId[i], actionId);
                 }
@@ -428,7 +436,7 @@ namespace Lemegeton.Core
             else if (opCode == Opcodes.Ability32)
             {
                 Ability32 ac = Marshal.PtrToStructure<Ability32>(dataPtr);
-                for (int i = 0; i < 32; i++)
+                for (int i = 0; i < targetCount; i++)
                 {
                     _st.InvokeAction(targetActorId, (uint)ac.targetId[i], actionId);
                 }
@@ -503,8 +511,15 @@ namespace Lemegeton.Core
             }
         }
 
-        private bool IsAbilityOpcode(ushort opcode) => opcode == Opcodes.Ability1 || opcode == Opcodes.Ability8
-            || opcode == Opcodes.Ability16 || opcode == Opcodes.Ability24 || opcode == Opcodes.Ability32;
+        private int GetAbilityTargetCapacity(ushort opcode)
+        {
+            if (opcode == Opcodes.Ability1) return 1;
+            if (opcode == Opcodes.Ability8) return 8;
+            if (opcode == Opcodes.Ability16) return 16;
+            if (opcode == Opcodes.Ability24) return 24;
+            if (opcode == Opcodes.Ability32) return 32;
+            return 0;
+        }
 
         private int GetRequiredBodyLength(ushort opcode)
         {
@@ -517,11 +532,8 @@ namespace Lemegeton.Core
             if (opcode == Opcodes.StatusEffectList2) return 384;
             if (opcode == Opcodes.StatusEffectList3) return 360;
             if (opcode == Opcodes.BossStatusEffectList) return 740;
-            if (opcode == Opcodes.Ability1) return 48 + 72;
-            if (opcode == Opcodes.Ability8) return 48 + 72 * 8;
-            if (opcode == Opcodes.Ability16) return 48 + 72 * 16;
-            if (opcode == Opcodes.Ability24) return 48 + 72 * 24;
-            if (opcode == Opcodes.Ability32) return 48 + 72 * 32;
+            int targetCapacity = GetAbilityTargetCapacity(opcode);
+            if (targetCapacity > 0) return 48 + 72 * targetCapacity;
             if (opcode == Opcodes.MapEffect) return 11;
             // EventPlay/64 are intentionally unavailable in the TC profile.
             return 0;

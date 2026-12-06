@@ -3,14 +3,14 @@
 namespace Lemegeton.PacketHeaders
 {
 
-    [StructLayout(LayoutKind.Explicit, Pack = 1)]
+    [StructLayout(LayoutKind.Explicit, Pack = 1, Size = 20)]
     internal struct ActorCast
     {
 
         [FieldOffset(0)] public ushort actionId;
         [FieldOffset(8)] public float castTime;
         [FieldOffset(12)] public uint targetId;
-        [FieldOffset(16)] public float rotation;
+        [FieldOffset(16)] public ushort rotationInt;
 
     }
 
